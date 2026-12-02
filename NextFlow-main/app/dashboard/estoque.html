@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstoquePro - Dashboard de Gestão de Estoque</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0B1120',
+              900: '#111827',
+              850: '#161F30',
+              800: '#1E293B',
+              750: '#263349',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#0B1120] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- Barra Superior (Header) fiel ao design FinançasPro -->
+  <header class="w-full bg-[#2563EB] shadow-lg shadow-blue-950/40">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      
+      <!-- Lado Esquerdo: Ícone Branco Arredondado + Título e Subtítulo -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Ícone estilizado azul no estilo da referência -->
+          <svg class="w-6 h-6 text-[#2563EB]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-white text-xl font-bold tracking-tight leading-tight">EstoquePro</h1>
+          <p class="text-blue-100 text-xs sm:text-[13px] font-normal mt-0.5">Visão Geral de Controle e Movimentação de Estoque</p>
+        </div>
+      </div>
+
+      <!-- Lado Direito: Seletor Pill Roxo/Índigo + Botão Amarelo Exportar Inventário -->
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Seletor estilo pill roxo/índigo escuro -->
+        <div class="relative">
+          <select id="categoryFilterHeader" aria-label="Filtrar categoria global"
+            class="appearance-none bg-[#4338CA] hover:bg-[#3730A3] text-white text-sm font-semibold pl-4 pr-9 py-2.5 rounded-xl border border-indigo-400/20 shadow-sm cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
+            <option value="TODAS">Categoria: Todas</option>
+            <option value="Eletrônicos">Categoria: Eletrônicos</option>
+            <option value="Periféricos">Categoria: Periféricos</option>
+            <option value="Infraestrutura">Categoria: Infraestrutura</option>
+            <option value="Automação">Categoria: Automação</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-indigo-200 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <!-- Botão Amarelo Dourado Vibrante Exportar Inventário -->
+        <button id="btnExportCsv" type="button"
+          class="inline-flex items-center gap-2 bg-[#FACC15] hover:bg-[#EAB308] active:scale-[0.99] text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-amber-950/20 transition-all cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>Exportar Inventário</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+    <!-- Linha de 4 Cards KPI (Fiel ao grid e estrutura da imagem) -->
+    <section aria-label="Indicadores Principais de Estoque" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      
+      <!-- Card 1: Valor Total em Estoque -->
+      <div class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 flex flex-col justify-between shadow-lg shadow-black/20 hover:border-white/[0.14] transition-colors">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-slate-400 text-sm font-medium">Valor Total em Estoque</span>
+          <div class="w-10 h-10 rounded-xl bg-[#1E2E4A] border border-blue-500/20 flex items-center justify-center text-[#3B82F6] shrink-0">
+            <i data-lucide="package-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-5 flex items-baseline flex-wrap gap-2.5">
+          <span id="kpiTotalValue" class="text-white text-2xl sm:text-[26px] font-bold tracking-tight">R$ 485.920,00</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1E2E4A] text-[#60A5FA] border border-blue-500/20">
+            +8.4%
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total de Itens (SKUs) -->
+      <div class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 flex flex-col justify-between shadow-lg shadow-black/20 hover:border-white/[0.14] transition-colors">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-slate-400 text-sm font-medium">Total de Itens (SKUs)</span>
+          <div class="w-10 h-10 rounded-xl bg-[#1E2E4A] border border-blue-500/20 flex items-center justify-center text-[#3B82F6] shrink-0">
+            <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-5 flex items-center flex-wrap gap-2.5">
+          <span id="kpiTotalUnits" class="text-white text-2xl sm:text-[26px] font-bold tracking-tight">14.280 un.</span>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#242F42] text-slate-300 border border-white/[0.06] leading-tight">
+            Mínimo: 10k un.
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 3: Produtos em Alerta -->
+      <div class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 flex flex-col justify-between shadow-lg shadow-black/20 hover:border-white/[0.14] transition-colors">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-slate-400 text-sm font-medium">Produtos em Alerta</span>
+          <div class="w-10 h-10 rounded-xl bg-[#38321E] border border-amber-500/25 flex items-center justify-center text-[#FACC15] shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-5 flex items-baseline justify-between gap-2">
+          <span id="kpiAlertCount" class="text-white text-2xl sm:text-[26px] font-bold tracking-tight">23 itens</span>
+          <span id="kpiAlertValue" class="text-slate-400 text-xs sm:text-sm font-medium">R$ 18.450,00</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Ocupação do Galpão -->
+      <div class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 flex flex-col justify-between shadow-lg shadow-black/20 hover:border-white/[0.14] transition-colors">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-slate-400 text-sm font-medium">Ocupação do Galpão</span>
+          <div class="w-10 h-10 rounded-xl bg-[#1E2E4A] border border-blue-500/20 flex items-center justify-center text-[#3B82F6] shrink-0">
+            <i data-lucide="target" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="flex items-baseline justify-between gap-2 mb-2.5">
+            <span id="kpiOccupancyPct" class="text-white text-2xl sm:text-[26px] font-bold tracking-tight">84%</span>
+            <span class="text-slate-400 text-xs font-medium">Cap: 17.000 un.</span>
+          </div>
+          <!-- Barra de progresso horizontal dourada (#FACC15) idêntica à referência -->
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="kpiOccupancyBar" class="h-full bg-[#FACC15] rounded-full transition-all duration-500" style="width: 84%;"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Card Principal de Gráfico: Movimentação Mensal de Estoque -->
+    <section aria-label="Gráfico de Movimentação Mensal de Estoque" class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 sm:p-7 shadow-lg shadow-black/20">
+      
+      <!-- Cabeçalho do Gráfico + Legenda no canto superior direito -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-7">
+        <div>
+          <h2 class="text-white text-lg sm:text-xl font-bold tracking-tight">Movimentação Mensal de Estoque</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1">Comparativo de entradas/saldo mensal vs. estoque de segurança estipulado (em unidades)</p>
+        </div>
+
+        <!-- Legenda exatamente no padrão da imagem -->
+        <div class="flex flex-wrap items-center gap-5 text-xs sm:text-[13px] font-medium text-slate-300">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-[3px] bg-[#2563EB] inline-block"></span>
+            <span>Acima do Mínimo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-[3px] bg-[#475569] inline-block"></span>
+            <span>Abaixo do Mínimo</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-5 border-t-2 border-dashed border-[#FACC15] inline-block"></span>
+            <span>Estoque Mínimo (8.000 un.)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Área Interativa do Gráfico SVG Customizado -->
+      <div class="relative w-full overflow-x-auto pb-2">
+        <div id="chartWrapper" class="min-w-[680px] w-full relative select-none">
+          <svg id="stockBarChart" class="w-full h-[330px] overflow-visible" role="img" aria-label="Gráfico de barras de movimentação mensal de estoque de Janeiro a Dezembro"></svg>
+
+          <!-- Tooltip Flutuante Interativo -->
+          <div id="chartTooltip"
+            class="pointer-events-none opacity-0 transition-opacity duration-150 absolute z-30 bg-[#0B1120]/95 backdrop-blur-md border border-white/15 rounded-xl p-3.5 shadow-2xl min-w-[205px] text-xs">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
+              <span id="ttMonth" class="font-bold text-white text-sm">Dezembro 2026</span>
+              <span id="ttBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-300">Acima do Mínimo</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-slate-300">
+                <span>Entradas no Mês:</span>
+                <span id="ttEntradas" class="font-semibold text-emerald-400">+4.120 un.</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Saídas / Expedição:</span>
+                <span id="ttSaidas" class="font-semibold text-rose-400">-2.840 un.</span>
+              </div>
+              <div class="flex justify-between text-white pt-1 border-t border-white/10">
+                <span class="font-medium">Saldo Fechamento:</span>
+                <span id="ttSaldo" class="font-bold text-[#FACC15]">14.280 un.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Seção Complementar: Tabela Interativa de Controle de Produtos -->
+    <section aria-label="Controle de Produtos e Níveis de Estoque" class="bg-[#161F30] border border-white/[0.08] rounded-2xl p-6 sm:p-7 shadow-lg shadow-black/20">
+      
+      <!-- Cabeçalho da Tabela + Controles -->
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-white text-lg sm:text-xl font-bold tracking-tight">Controle de Produtos e Níveis de Estoque</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1">Gerencie entradas, saídas rápidas e acompanhe o status de reposição por SKU</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <!-- Barra de Busca -->
+          <div class="relative min-w-[230px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="Buscar por SKU ou produto..."
+              class="w-full bg-[#0B1120] text-slate-100 placeholder-slate-500 text-sm pl-10 pr-4 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500 transition-colors" />
+          </div>
+
+          <!-- Filtro por Status -->
+          <div class="relative">
+            <select id="statusFilter" aria-label="Filtrar por status de estoque"
+              class="w-full sm:w-auto appearance-none bg-[#0B1120] text-slate-200 text-sm font-medium pl-4 pr-9 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500 cursor-pointer transition-colors">
+              <option value="TODOS">Status: Todos</option>
+              <option value="NORMAL">Normal</option>
+              <option value="BAIXO">Estoque Baixo</option>
+              <option value="CRITICO">Crítico</option>
+            </select>
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"></i>
+          </div>
+
+          <!-- Botão + Novo Produto -->
+          <button id="btnOpenModal" type="button"
+            class="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-blue-950/40 transition-all cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Novo Produto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela Responsiva -->
+      <div class="overflow-x-auto rounded-xl border border-white/[0.07]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#111827] text-slate-400 text-xs uppercase tracking-wider border-b border-white/[0.08]">
+              <th class="py-3.5 px-4 font-semibold">Código SKU</th>
+              <th class="py-3.5 px-4 font-semibold">Produto</th>
+              <th class="py-3.5 px-4 font-semibold">Categoria</th>
+              <th class="py-3.5 px-4 font-semibold text-right">Qtd. Atual</th>
+              <th class="py-3.5 px-4 font-semibold text-right">Est. Mínimo</th>
+              <th class="py-3.5 px-4 font-semibold text-right">Valor Unitário</th>
+              <th class="py-3.5 px-4 font-semibold text-center">Status</th>
+              <th class="py-3.5 px-4 font-semibold text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody" class="divide-y divide-white/[0.06] text-sm">
+            <!-- Linhas geradas via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Rodapé da Tabela -->
+      <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
+        <span id="tableSummaryText">Exibindo 8 produtos cadastrados</span>
+        <span>Dica: Utilize os botões <strong class="text-slate-200">+</strong> e <strong class="text-slate-200">-</strong> para simular entradas e saídas em tempo real.</span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Modal Funcional: Adicionar Novo Produto -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-[#161F30] border border-white/15 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fadeIn">
+      <div class="bg-[#2563EB] px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="package-plus" class="w-5 h-5 text-white"></i>
+          <h3 class="text-white font-bold text-base">Cadastrar Novo Produto no Estoque</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="text-blue-100 hover:text-white p-1 rounded-lg transition-colors cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="newProductForm" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpSku" class="block text-xs font-semibold text-slate-300 mb-1.5">Código SKU *</label>
+            <input id="inpSku" type="text" required placeholder="Ex: SKU-9042"
+              class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="inpCategory" class="block text-xs font-semibold text-slate-300 mb-1.5">Categoria *</label>
+            <select id="inpCategory" required
+              class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500">
+              <option value="Eletrônicos">Eletrônicos</option>
+              <option value="Periféricos">Periféricos</option>
+              <option value="Infraestrutura">Infraestrutura</option>
+              <option value="Automação">Automação</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="inpName" class="block text-xs font-semibold text-slate-300 mb-1.5">Nome do Produto *</label>
+          <input id="inpName" type="text" required placeholder="Ex: Switch Gerenciável 24 Portas Gigabit"
+            class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="inpQty" class="block text-xs font-semibold text-slate-300 mb-1.5">Qtd. Inicial *</label>
+            <input id="inpQty" type="number" min="0" required placeholder="150"
+              class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="inpMin" class="block text-xs font-semibold text-slate-300 mb-1.5">Est. Mínimo *</label>
+            <input id="inpMin" type="number" min="1" required placeholder="50"
+              class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="inpPrice" class="block text-xs font-semibold text-slate-300 mb-1.5">Valor Unit. (R$) *</label>
+            <input id="inpPrice" type="number" step="0.01" min="0.01" required placeholder="349.90"
+              class="w-full bg-[#0B1120] text-white text-sm px-3.5 py-2.5 rounded-xl border border-white/10 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-white/10">
+          <button id="btnCancelModal" type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#FACC15] hover:bg-[#EAB308] text-slate-950 shadow-md transition-colors cursor-pointer">
+            Salvar Produto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação (Substitui alert()) -->
+  <div id="toastNotification"
+    class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-[#1E293B] border border-white/15 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+    <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Operação realizada com sucesso.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS INICIAIS E ESTADO DA APLICAÇÃO
+    // =========================================================================
+    const WAREHOUSE_CAPACITY = 17000;
+    const SAFETY_STOCK_LINE = 8000;
+
+    // Dados mensais para o gráfico (Jan a Dez) replicando a curva visual da imagem de referência
+    const monthlyStockData = [
+      { month: 'Jan', fullMonth: 'Janeiro 2026',   saldo: 7100,  entradas: 2100, saidas: 2450 }, // Abaixo do mínimo (cinza-azulado)
+      { month: 'Fev', fullMonth: 'Fevereiro 2026', saldo: 7750,  entradas: 2650, saidas: 2000 }, // Abaixo do mínimo (cinza-azulado)
+      { month: 'Mar', fullMonth: 'Março 2026',     saldo: 9100,  entradas: 3400, saidas: 2050 }, // Acima (azul)
+      { month: 'Abr', fullMonth: 'Abril 2026',     saldo: 8600,  entradas: 2500, saidas: 3000 }, // Acima (azul)
+      { month: 'Mai', fullMonth: 'Maio 2026',      saldo: 9700,  entradas: 3800, saidas: 2700 }, // Acima (azul)
+      { month: 'Jun', fullMonth: 'Junho 2026',     saldo: 9350,  entradas: 2950, saidas: 3300 }, // Acima (azul)
+      { month: 'Jul', fullMonth: 'Julho 2026',     saldo: 7500,  entradas: 1950, saidas: 3800 }, // Abaixo do mínimo (cinza-azulado)
+      { month: 'Ago', fullMonth: 'Agosto 2026',    saldo: 8950,  entradas: 3650, saidas: 2200 }, // Acima (azul)
+      { month: 'Set', fullMonth: 'Setembro 2026',  saldo: 9600,  entradas: 3450, saidas: 2800 }, // Acima (azul)
+      { month: 'Out', fullMonth: 'Outubro 2026',   saldo: 10550, entradas: 4100, saidas: 3150 }, // Acima (azul)
+      { month: 'Nov', fullMonth: 'Novembro 2026',  saldo: 12100, entradas: 4650, saidas: 3100 }, // Acima (azul)
+      { month: 'Dez', fullMonth: 'Dezembro 2026',  saldo: 14280, entradas: 5120, saidas: 2940 }  // Acima (azul - destaque)
+    ];
+
+    // Lista inicial de produtos calibrada para os KPIs iniciais
+    let products = [
+      { sku: 'SKU-1042', name: 'Monitor Corporativo LED 27" IPS', category: 'Eletrônicos', qty: 1850, min: 600, price: 89.90 },
+      { sku: 'SKU-1088', name: 'Teclado Mecânico Sem Fio ABNT2', category: 'Periféricos', qty: 3420, min: 1000, price: 32.50 },
+      { sku: 'SKU-2015', name: 'Roteador Enterprise Dual-Band Wi-Fi 6', category: 'Infraestrutura', qty: 2640, min: 800, price: 45.00 },
+      { sku: 'SKU-2091', name: 'Leitor Código de Barras Laser USB', category: 'Automação', qty: 2150, min: 700, price: 24.80 },
+      { sku: 'SKU-3012', name: 'Switch Gigabit 16 Portas Rack 19"', category: 'Infraestrutura', qty: 1940, min: 650, price: 52.00 },
+      { sku: 'SKU-3077', name: 'Mouse Óptico Ergonômico Pro', category: 'Periféricos', qty: 1480, min: 900, price: 18.50 },
+      { sku: 'SKU-4019', name: 'Câmera IP Dome Full HD PoE', category: 'Eletrônicos', qty: 490, min: 550, price: 22.00 }, // Estoque Baixo
+      { sku: 'SKU-4055', name: 'Terminal Coletor de Dados Android', category: 'Automação', qty: 310, min: 600, price: 24.75 } // Crítico
+    ];
+
+    // Estado de filtros
+    let state = {
+      search: '',
+      status: 'TODOS',
+      category: 'TODAS'
+    };
+
+    // =========================================================================
+    // 2. UTILITÁRIOS DE FORMATAÇÃO E STATUS
+    // =========================================================================
+    function formatCurrency(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatNumber(value) {
+      return value.toLocaleString('pt-BR');
+    }
+
+    function getProductStatus(item) {
+      if (item.qty <= item.min * 0.6) {
+        return { code: 'CRITICO', label: 'Crítico', badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30' };
+      }
+      if (item.qty < item.min) {
+        return { code: 'BAIXO', label: 'Estoque Baixo', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+      }
+      return { code: 'NORMAL', label: 'Normal', badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' };
+    }
+
+    let toastTimer;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = message;
+      toastIcon.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (type === 'warning' ? 'bg-amber-400' : 'bg-emerald-400');
+
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 3. ATUALIZAÇÃO DOS 4 CARDS KPI
+    // =========================================================================
+    function updateKPIs() {
+      const filteredByCategory = state.category === 'TODAS'
+        ? products
+        : products.filter(p => p.category === state.category);
+
+      const totalValue = filteredByCategory.reduce((acc, item) => acc + (item.qty * item.price), 0);
+      const totalUnits = filteredByCategory.reduce((acc, item) => acc + item.qty, 0);
+
+      const alertItems = filteredByCategory.filter(item => item.qty < item.min);
+      const alertCount = alertItems.length;
+      const alertValue = alertItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+
+      const occupancyPct = Math.min(100, Math.round((totalUnits / WAREHOUSE_CAPACITY) * 100));
+
+      document.getElementById('kpiTotalValue').textContent = formatCurrency(totalValue);
+      document.getElementById('kpiTotalUnits').textContent = `${formatNumber(totalUnits)} un.`;
+      document.getElementById('kpiAlertCount').textContent = `${alertCount} ${alertCount === 1 ? 'item' : 'itens'}`;
+      document.getElementById('kpiAlertValue').textContent = formatCurrency(alertValue);
+      document.getElementById('kpiOccupancyPct').textContent = `${occupancyPct}%`;
+      document.getElementById('kpiOccupancyBar').style.width = `${occupancyPct}%`;
+
+      // Atualiza também o mês de Dezembro no gráfico para refletir o saldo atual
+      monthlyStockData[11].saldo = totalUnits;
+      renderChart();
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DO GRÁFICO SVG CUSTOMIZADO (ESTILO FINANÇASPRO)
+    // =========================================================================
+    function renderChart() {
+      const svg = document.getElementById('stockBarChart');
+      const wrapper = document.getElementById('chartWrapper');
+      const tooltip = document.getElementById('chartTooltip');
+
+      const width = wrapper.clientWidth || 1100;
+      const height = 330;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const margin = { top: 20, right: 20, bottom: 36, left: 68 };
+      const chartW = width - margin.left - margin.right;
+      const chartH = height - margin.top - margin.bottom;
+
+      const maxVal = 16000;
+      const yTicks = [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000];
+
+      const getY = (val) => margin.top + chartH - (Math.min(val, maxVal) / maxVal) * chartH;
+
+      let svgContent = '';
+
+      // Linhas horizontais pontilhadas sutis + labels eixo Y
+      yTicks.forEach(tick => {
+        const y = getY(tick);
+        const label = tick === 0 ? '0 un.' : `${tick / 1000}k un.`;
+        svgContent += `
+          <line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}"
+            stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="${tick === 0 ? '0' : '3 4'}" />
+          <text x="${margin.left - 12}" y="${y + 4}" text-anchor="end"
+            fill="#64748B" font-size="11" font-family="Inter, sans-serif" font-weight="500">${label}</text>
+        `;
+      });
+
+      // Barras verticais com cantos superiores arredondados
+      const slotW = chartW / monthlyStockData.length;
+      const barW = Math.min(54, slotW * 0.62);
+
+      monthlyStockData.forEach((d, idx) => {
+        const x = margin.left + idx * slotW + (slotW - barW) / 2;
+        const y = getY(d.saldo);
+        const barH = Math.max(4, margin.top + chartH - y);
+        const isAbove = d.saldo >= SAFETY_STOCK_LINE;
+        const fillColor = isAbove ? '#2563EB' : '#475569';
+        const hoverColor = isAbove ? '#3B82F6' : '#64748B';
+        const r = Math.min(7, barW / 2, barH / 2);
+
+        // Path com cantos superiores arredondados e base reta
+        const pathData = `
+          M ${x},${y + barH}
+          L ${x},${y + r}
+          Q ${x},${y} ${x + r},${y}
+          L ${x + barW - r},${y}
+          Q ${x + barW},${y} ${x + barW},${y + r}
+          L ${x + barW},${y + barH}
+          Z
+        `;
+
+        svgContent += `
+          <g class="chart-bar-group cursor-pointer" data-index="${idx}">
+            <!-- Área invisível maior para facilitar hover -->
+            <rect x="${margin.left + idx * slotW}" y="${margin.top}" width="${slotW}" height="${chartH}" fill="transparent" />
+            <path d="${pathData}" fill="${fillColor}" class="transition-colors duration-150"
+              onmouseover="this.setAttribute('fill', '${hoverColor}')"
+              onmouseout="this.setAttribute('fill', '${fillColor}')" />
+            <text x="${x + barW / 2}" y="${height - 10}" text-anchor="middle"
+              fill="#94A3B8" font-size="12" font-family="Inter, sans-serif" font-weight="500">${d.month}</text>
+          </g>
+        `;
+      });
+
+      // Linha tracejada amarela cruzando o gráfico na altura do Estoque Mínimo (8.000 un.)
+      const safetyY = getY(SAFETY_STOCK_LINE);
+      svgContent += `
+        <line x1="${margin.left}" y1="${safetyY}" x2="${width - margin.right}" y2="${safetyY}"
+          stroke="#FACC15" stroke-width="2" stroke-dasharray="6 5" pointer-events="none" />
+      `;
+
+      svg.innerHTML = svgContent;
+
+      // Eventos de Tooltip nos grupos das barras
+      const groups = svg.querySelectorAll('.chart-bar-group');
+      groups.forEach(group => {
+        group.addEventListener('mouseenter', (e) => {
+          const idx = Number(group.getAttribute('data-index'));
+          const item = monthlyStockData[idx];
+          const isAbove = item.saldo >= SAFETY_STOCK_LINE;
+
+          document.getElementById('ttMonth').textContent = item.fullMonth;
+          const badge = document.getElementById('ttBadge');
+          badge.textContent = isAbove ? 'Acima do Mínimo' : 'Abaixo do Mínimo';
+          badge.className = isAbove
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/20 text-blue-300'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-600/40 text-slate-300';
+
+          document.getElementById('ttEntradas').textContent = `+${formatNumber(item.entradas)} un.`;
+          document.getElementById('ttSaidas').textContent = `-${formatNumber(item.saidas)} un.`;
+          document.getElementById('ttSaldo').textContent = `${formatNumber(item.saldo)} un.`;
+
+          tooltip.classList.remove('opacity-0');
+        });
+
+        group.addEventListener('mousemove', (e) => {
+          const rect = wrapper.getBoundingClientRect();
+          let left = e.clientX - rect.left + 16;
+          let top = e.clientY - rect.top - 30;
+
+          if (left + 215 > rect.width) {
+            left = e.clientX - rect.left - 220;
+          }
+          if (top < 0) top = 10;
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        });
+
+        group.addEventListener('mouseleave', () => {
+          tooltip.classList.add('opacity-0');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DA TABELA DE PRODUTOS E AÇÕES RÁPIDAS
+    // =========================================================================
+    function renderTable() {
+      const tbody = document.getElementById('productsTableBody');
+      const query = state.search.trim().toLowerCase();
+
+      const filtered = products.filter(item => {
+        const matchesCategory = state.category === 'TODAS' || item.category === state.category;
+        const matchesSearch = !query ||
+          item.sku.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        const st = getProductStatus(item).code;
+        const matchesStatus = state.status === 'TODOS' || st === state.status;
+        return matchesCategory && matchesSearch && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 text-center text-slate-400">
+              Nenhum produto encontrado com os filtros aplicados.
+            </td>
+          </tr>
+        `;
+        document.getElementById('tableSummaryText').textContent = '0 produtos exibidos';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const statusObj = getProductStatus(item);
+        return `
+          <tr class="hover:bg-white/[0.03] transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-blue-400 whitespace-nowrap">${item.sku}</td>
+            <td class="py-3.5 px-4 font-medium text-white">${item.name}</td>
+            <td class="py-3.5 px-4 text-slate-300 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg bg-[#0B1120] border border-white/[0.07] text-xs">${item.category}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold text-white whitespace-nowrap">${formatNumber(item.qty)} un.</td>
+            <td class="py-3.5 px-4 text-right text-slate-400 whitespace-nowrap">${formatNumber(item.min)} un.</td>
+            <td class="py-3.5 px-4 text-right text-slate-200 whitespace-nowrap">${formatCurrency(item.price)}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${statusObj.badgeClass}">
+                ${statusObj.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="adjustStock('${item.sku}', -25)" title="Registrar saída (-25 un.)"
+                  class="w-8 h-8 rounded-lg bg-[#0B1120] hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/30 text-slate-300 border border-white/10 inline-flex items-center justify-center font-bold transition-colors cursor-pointer">
+                  -
+                </button>
+                <button type="button" onclick="adjustStock('${item.sku}', 25)" title="Registrar entrada (+25 un.)"
+                  class="w-8 h-8 rounded-lg bg-[#0B1120] hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 text-slate-300 border border-white/10 inline-flex items-center justify-center font-bold transition-colors cursor-pointer">
+                  +
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tableSummaryText').textContent =
+        `Exibindo ${filtered.length} de ${products.length} produtos cadastrados`;
+    }
+
+    // Movimentação rápida (+ / -)
+    window.adjustStock = function(sku, delta) {
+      const idx = products.findIndex(p => p.sku === sku);
+      if (idx === -1) return;
+
+      const nextQty = Math.max(0, products[idx].qty + delta);
+      const diff = nextQty - products[idx].qty;
+      products[idx].qty = nextQty;
+
+      // Atualiza também entradas/saídas de Dezembro no gráfico
+      if (diff > 0) {
+        monthlyStockData[11].entradas += diff;
+      } else if (diff < 0) {
+        monthlyStockData[11].saidas += Math.abs(diff);
+      }
+
+      renderTable();
+      updateKPIs();
+      showToast(
+        diff >= 0
+          ? `Entrada de +${diff} un. registrada em ${sku}.`
+          : `Saída de ${diff} un. registrada em ${sku}.`,
+        diff >= 0 ? 'success' : 'warning'
+      );
+    };
+
+    // =========================================================================
+    // 6. EXPORTAÇÃO CSV REAL ("Exportar Inventário")
+    // =========================================================================
+    function exportInventoryCSV() {
+      const headers = ['Codigo SKU', 'Produto', 'Categoria', 'Quantidade Atual', 'Estoque Minimo', 'Valor Unitario (R$)', 'Valor Total (R$)', 'Status'];
+      const rows = products.map(p => [
+        p.sku,
+        `"${p.name.replace(/"/g, '""')}"`,
+        p.category,
+        p.qty,
+        p.min,
+        p.price.toFixed(2).replace('.', ','),
+        (p.qty * p.price).toFixed(2).replace('.', ','),
+        getProductStatus(p).label
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `inventario_estoquepro_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Inventário exportado com sucesso em formato CSV!');
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS E INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      // Filtros
+      document.getElementById('categoryFilterHeader').addEventListener('change', (e) => {
+        state.category = e.target.value;
+        renderTable();
+        updateKPIs();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById('statusFilter').addEventListener('change', (e) => {
+        state.status = e.target.value;
+        renderTable();
+      });
+
+      // Exportação CSV
+      document.getElementById('btnExportCsv').addEventListener('click', exportInventoryCSV);
+
+      // Modal Novo Produto
+      const modal = document.getElementById('productModal');
+      const openModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('inpSku').focus();
+      };
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.getElementById('newProductForm').reset();
+      };
+
+      document.getElementById('btnOpenModal').addEventListener('click', openModal);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.getElementById('newProductForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sku = document.getElementById('inpSku').value.trim().toUpperCase();
+        const name = document.getElementById('inpName').value.trim();
+        const category = document.getElementById('inpCategory').value;
+        const qty = parseInt(document.getElementById('inpQty').value, 10) || 0;
+        const min = parseInt(document.getElementById('inpMin').value, 10) || 1;
+        const price = parseFloat(document.getElementById('inpPrice').value) || 0;
+
+        if (!sku || !name) return;
+
+        products.unshift({ sku, name, category, qty, min, price });
+        monthlyStockData[11].entradas += qty;
+
+        closeModal();
+        renderTable();
+        updateKPIs();
+        showToast(`Produto "${name}" (${sku}) adicionado ao estoque!`);
+      });
+
+      // Redimensionamento responsivo do gráfico
+      window.addEventListener('resize', renderChart);
+
+      // Render inicial
+      renderTable();
+      updateKPIs();
+    });
+  </script>
+</body>
+</html>
